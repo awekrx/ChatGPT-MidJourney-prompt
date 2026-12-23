@@ -93,6 +93,16 @@ class TestChatbotMiniMaxAsk:
         call_kwargs = bot.client.chat.completions.create.call_args[1]
         assert call_kwargs["temperature"] == pytest.approx(0.4)
 
+    def test_ask_uses_fixed_temperature_for_m4(self):
+        bot = self._bot(model="MiniMax-M4", temperature=0.4)
+        bot.client.chat.completions.create.return_value = _make_response("ok")
+        bot.ask("my input")
+        bot.client.chat.completions.create.assert_called_once_with(
+            model="MiniMax-M4",
+            messages=[{"role": "user", "content": "my input"}],
+            temperature=1.0,
+        )
+
     def test_ask_multiline_prompt(self):
         bot = self._bot()
         expected = "a scenic landscape::5, mountains::4 --v 5 --s 1000"

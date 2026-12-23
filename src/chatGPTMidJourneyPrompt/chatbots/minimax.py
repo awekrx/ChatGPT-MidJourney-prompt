@@ -19,8 +19,11 @@ class ChatbotMiniMax:
     ):
         self.client = OpenAI(api_key=api_key, base_url=MINIMAX_API_BASE)
         self.model = model
-        # MiniMax temperature must be in (0.0, 1.0]
-        self.temperature = max(_MINIMAX_TEMP_MIN, min(_MINIMAX_TEMP_MAX, temperature))
+        # M4 uses a fixed temperature; preserve the existing clamp for other models.
+        self.temperature = (
+            1.0 if model == "MiniMax-M4"
+            else max(_MINIMAX_TEMP_MIN, min(_MINIMAX_TEMP_MAX, temperature))
+        )
 
     def ask(self, prompt: str) -> str:
         response = self.client.chat.completions.create(
